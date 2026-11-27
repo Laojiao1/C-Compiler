@@ -3,7 +3,8 @@
 """
 import numpy as np
 import tvm
-from tvm.tirx import script as T
+from tvm.tirx import script as T # TensorRT Dialect
+# T 专门用来编写底层算子内部逻辑的专用关键字前缀，它不会在 Python 运行时直接算出数值，而是被 TVMScript 解析器翻译成底层的 C++ TensorIR 抽象语法树（AST）节点
 
 
 @T.prim_func # prim 原语：告诉 tvm 把下面这个函数当作底层的计算内核 kernel 来解析
