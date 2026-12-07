@@ -1,0 +1,4 @@
+config.mini_source_root = r"@CMAKE_SOURCE_DIR@"
+config.mini_build_root = r"@CMAKE_BINARY_DIR@"
+config.mini_llvm_root = r"@MINI_LLVM_ROOT@"
+lit_config.load_config(config, config.mini_source_root + "/test/lit.cfg.py")

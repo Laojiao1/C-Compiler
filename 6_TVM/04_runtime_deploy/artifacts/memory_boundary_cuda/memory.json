@@ -1,0 +1,413 @@
+{
+  "inputs": {
+    "x": {
+      "shape": [
+        37,
+        131
+      ],
+      "strides": [
+        131,
+        1
+      ],
+      "dtype": "float32",
+      "device": "cuda:0",
+      "logical_bytes": 19388,
+      "data_ptr": "0x705c00000"
+    },
+    "w1": {
+      "shape": [
+        131,
+        259
+      ],
+      "strides": [
+        259,
+        1
+      ],
+      "dtype": "float32",
+      "device": "cuda:0",
+      "logical_bytes": 135716,
+      "data_ptr": "0x705c04c00"
+    },
+    "b1": {
+      "shape": [
+        259
+      ],
+      "strides": [
+        1
+      ],
+      "dtype": "float32",
+      "device": "cuda:0",
+      "logical_bytes": 1036,
+      "data_ptr": "0x705c26000"
+    },
+    "w2": {
+      "shape": [
+        259,
+        67
+      ],
+      "strides": [
+        67,
+        1
+      ],
+      "dtype": "float32",
+      "device": "cuda:0",
+      "logical_bytes": 69412,
+      "data_ptr": "0x705c26600"
+    },
+    "b2": {
+      "shape": [
+        67
+      ],
+      "strides": [
+        1
+      ],
+      "dtype": "float32",
+      "device": "cuda:0",
+      "logical_bytes": 268,
+      "data_ptr": "0x705c37600"
+    }
+  },
+  "storage_requests": [
+    {
+      "shape": [
+        38332
+      ],
+      "dtype_hint": "uint8",
+      "scope": "global"
+    },
+    {
+      "shape": [
+        38332
+      ],
+      "dtype_hint": "uint8",
+      "scope": "global"
+    },
+    {
+      "shape": [
+        9916
+      ],
+      "dtype_hint": "uint8",
+      "scope": "global"
+    }
+  ],
+  "tensor_allocations": [
+    {
+      "offset_bytes": 0,
+      "tensor": {
+        "shape": [
+          37,
+          259
+        ],
+        "strides": [
+          259,
+          1
+        ],
+        "dtype": "float32",
+        "device": "cuda:0",
+        "logical_bytes": 38332,
+        "data_ptr": "0x705c37800"
+      }
+    },
+    {
+      "offset_bytes": 0,
+      "tensor": {
+        "shape": [
+          37,
+          259
+        ],
+        "strides": [
+          259,
+          1
+        ],
+        "dtype": "float32",
+        "device": "cuda:0",
+        "logical_bytes": 38332,
+        "data_ptr": "0x705c41800"
+      }
+    },
+    {
+      "offset_bytes": 0,
+      "tensor": {
+        "shape": [
+          37,
+          259
+        ],
+        "strides": [
+          259,
+          1
+        ],
+        "dtype": "float32",
+        "device": "cuda:0",
+        "logical_bytes": 38332,
+        "data_ptr": "0x705c37800"
+      }
+    },
+    {
+      "offset_bytes": 0,
+      "tensor": {
+        "shape": [
+          37,
+          67
+        ],
+        "strides": [
+          67,
+          1
+        ],
+        "dtype": "float32",
+        "device": "cuda:0",
+        "logical_bytes": 9916,
+        "data_ptr": "0x705c41800"
+      }
+    },
+    {
+      "offset_bytes": 0,
+      "tensor": {
+        "shape": [
+          37,
+          67
+        ],
+        "strides": [
+          67,
+          1
+        ],
+        "dtype": "float32",
+        "device": "cuda:0",
+        "logical_bytes": 9916,
+        "data_ptr": "0x705c4b800"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "name": "matmul",
+      "args": [
+        {
+          "shape": [
+            37,
+            131
+          ],
+          "strides": [
+            131,
+            1
+          ],
+          "dtype": "float32",
+          "device": "cuda:0",
+          "logical_bytes": 19388,
+          "data_ptr": "0x705c00000"
+        },
+        {
+          "shape": [
+            131,
+            259
+          ],
+          "strides": [
+            259,
+            1
+          ],
+          "dtype": "float32",
+          "device": "cuda:0",
+          "logical_bytes": 135716,
+          "data_ptr": "0x705c04c00"
+        },
+        {
+          "shape": [
+            37,
+            259
+          ],
+          "strides": [
+            259,
+            1
+          ],
+          "dtype": "float32",
+          "device": "cuda:0",
+          "logical_bytes": 38332,
+          "data_ptr": "0x705c37800"
+        }
+      ]
+    },
+    {
+      "name": "add",
+      "args": [
+        {
+          "shape": [
+            37,
+            259
+          ],
+          "strides": [
+            259,
+            1
+          ],
+          "dtype": "float32",
+          "device": "cuda:0",
+          "logical_bytes": 38332,
+          "data_ptr": "0x705c37800"
+        },
+        {
+          "shape": [
+            259
+          ],
+          "strides": [
+            1
+          ],
+          "dtype": "float32",
+          "device": "cuda:0",
+          "logical_bytes": 1036,
+          "data_ptr": "0x705c26000"
+        },
+        {
+          "shape": [
+            37,
+            259
+          ],
+          "strides": [
+            259,
+            1
+          ],
+          "dtype": "float32",
+          "device": "cuda:0",
+          "logical_bytes": 38332,
+          "data_ptr": "0x705c41800"
+        }
+      ]
+    },
+    {
+      "name": "relu",
+      "args": [
+        {
+          "shape": [
+            37,
+            259
+          ],
+          "strides": [
+            259,
+            1
+          ],
+          "dtype": "float32",
+          "device": "cuda:0",
+          "logical_bytes": 38332,
+          "data_ptr": "0x705c41800"
+        },
+        {
+          "shape": [
+            37,
+            259
+          ],
+          "strides": [
+            259,
+            1
+          ],
+          "dtype": "float32",
+          "device": "cuda:0",
+          "logical_bytes": 38332,
+          "data_ptr": "0x705c37800"
+        }
+      ]
+    },
+    {
+      "name": "matmul1",
+      "args": [
+        {
+          "shape": [
+            37,
+            259
+          ],
+          "strides": [
+            259,
+            1
+          ],
+          "dtype": "float32",
+          "device": "cuda:0",
+          "logical_bytes": 38332,
+          "data_ptr": "0x705c37800"
+        },
+        {
+          "shape": [
+            259,
+            67
+          ],
+          "strides": [
+            67,
+            1
+          ],
+          "dtype": "float32",
+          "device": "cuda:0",
+          "logical_bytes": 69412,
+          "data_ptr": "0x705c26600"
+        },
+        {
+          "shape": [
+            37,
+            67
+          ],
+          "strides": [
+            67,
+            1
+          ],
+          "dtype": "float32",
+          "device": "cuda:0",
+          "logical_bytes": 9916,
+          "data_ptr": "0x705c41800"
+        }
+      ]
+    },
+    {
+      "name": "add1",
+      "args": [
+        {
+          "shape": [
+            37,
+            67
+          ],
+          "strides": [
+            67,
+            1
+          ],
+          "dtype": "float32",
+          "device": "cuda:0",
+          "logical_bytes": 9916,
+          "data_ptr": "0x705c41800"
+        },
+        {
+          "shape": [
+            67
+          ],
+          "strides": [
+            1
+          ],
+          "dtype": "float32",
+          "device": "cuda:0",
+          "logical_bytes": 268,
+          "data_ptr": "0x705c37600"
+        },
+        {
+          "shape": [
+            37,
+            67
+          ],
+          "strides": [
+            67,
+            1
+          ],
+          "dtype": "float32",
+          "device": "cuda:0",
+          "logical_bytes": 9916,
+          "data_ptr": "0x705c4b800"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "shape": [
+      37,
+      67
+    ],
+    "strides": [
+      67,
+      1
+    ],
+    "dtype": "float32",
+    "device": "cuda:0",
+    "logical_bytes": 9916,
+    "data_ptr": "0x705c4b800"
+  }
+}

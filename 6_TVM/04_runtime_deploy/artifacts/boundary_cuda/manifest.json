@@ -1,0 +1,54 @@
+{
+  "case": "boundary",
+  "device": "cuda",
+  "target": "cuda -arch=sm_120",
+  "dimensions": [
+    37,
+    131,
+    259,
+    67
+  ],
+  "arg_names": [
+    "x",
+    "w1",
+    "b1",
+    "w2",
+    "b2"
+  ],
+  "shapes": [
+    [
+      37,
+      131
+    ],
+    [
+      131,
+      259
+    ],
+    [
+      259
+    ],
+    [
+      259,
+      67
+    ],
+    [
+      67
+    ]
+  ],
+  "dtypes": [
+    "float32",
+    "float32",
+    "float32",
+    "float32",
+    "float32"
+  ],
+  "output_shape": [
+    37,
+    67
+  ],
+  "tvm_version": "0.27.0",
+  "tvm_python_path": "/home/laojiao/src/tvm-v0.27.0.post1/python/tvm/__init__.py",
+  "export_pid": 409679,
+  "build_ms": 321.73630900797434,
+  "export_ms": 281.1704119958449
+}

@@ -1,0 +1,98 @@
+# %0 ~ %4（输入寄存器）：按照 main 函数的参数顺序，对应 5 个输入张量 x, w1, b1, w2, b2
+# %5 ~ %12（局部临时寄存器）：存放虚拟机在运行过程中动态申请的底层显存块（Storage）和张量视图（Tensor）
+# %vm 是虚拟机实例本身（负责向内存池申请显存）；
+# %void 表示该指令不保存普通返回值（因为 TVM 的底层算子采用 Destination-Passing Style（目标传递风格），输出缓冲区提前分配好作为最后一个参数传进去，算子直接往里写结果）
+# i0, i2, i32, i128...（立即数）：直接写在指令里的整数常量。比如 i2 表示 2 维张量，i32, i128 就是矩阵维度
+# c[0], c[1]...（常量池索引）：存放在模块常量表里的非整数常量，比如数据类型 float32、张量形状对象 ShapeTuple([32, 256]) 或报错提示字符串
+
+@main:
+  # 各种安全检查：检查 %0~%4 是不是张量、维度数量（i2 表示 2D，i1 表示 1D）和数据类型（c[0] 即 float32）对不对
+  call  vm.builtin.check_tensor_info in: %0, i2, c[0], c[1] dst: %void # x
+  call  vm.builtin.check_tensor_info in: %1, i2, c[0], c[2] dst: %void # w1
+  call  vm.builtin.check_tensor_info in: %2, i1, c[0], c[3] dst: %void # b1
+  call  vm.builtin.check_tensor_info in: %3, i2, c[0], c[4] dst: %void # w2
+  call  vm.builtin.check_tensor_info in: %4, i1, c[0], c[5] dst: %void # b2
+
+  call  vm.builtin.match_shape in: %0, %void, i2, i0, i32, i0, i128, c[1] dst: %void # [32, 128]
+  call  vm.builtin.match_shape in: %1, %void, i2, i0, i128, i0, i256, c[2] dst: %void # [128, 256]
+  call  vm.builtin.match_shape in: %2, %void, i1, i0, i256, c[3] dst: %void # [256]
+  call  vm.builtin.match_shape in: %3, %void, i2, i0, i256, i0, i64, c[4] dst: %void # [256, 64]
+  call  vm.builtin.match_shape in: %4, %void, i1, i0, i64, c[5] dst: %void # [64]
+
+  # 第一层线性变换 h1 = x @ w1 + b1
+  # 向内存池申请第一块原始显存缓冲区（Storage），大小由 c[6] 指定(32 * 256 * 4 bytes = 32768 bytes)，存入 %5
+  # 参数 1: %vm，参数 2: c[6]  (申请的字节总数，如 [32768])，参数 3: i0 (设备编号，0 代表第 0 号设备)，
+  # 参数 4: c[7]  (数据类型提示)，参数 5: c[8]  (内存作用域/层级)
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[7], c[8] dst: %5
+  # 在物理存储缓冲区 %5 的起始地址上，创建一个形状为 c[9]、数据类型为 c[0] 的张量视图 %6，作为后续算子的输出缓冲区引用
+  call  vm.builtin.alloc_tensor in: %5, i0, c[9], c[0] dst: %6
+  # 计算 x @ w1，把结果直接写入 %6（即 mm1_out）
+  call  matmul           in: %0, %1, %6   dst: %void
+
+  # 第一层偏置加法
+  # 申请第二块缓存 %7
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[7], c[8] dst: %7
+  # 创建 [32, 256] 张量 %8
+  call  vm.builtin.alloc_tensor in: %7, i0, c[9], c[0] dst: %8
+  # 计算 mm1_out + b1，结果写入 %8（即 add1_out）
+  call  add              in: %6, %2, %8   dst: %void
+  # %6 的数据已经用完了，VM 立刻把 %6 置空（释放张量引用），为下一步复用 %5 这块显存做准备
+  # 为什么置空 %6，是为 %5 做准备？—— 因为 %5 是底层的物理显存块（Buffer），它是一个 storage 对象，而 %6 只是指向 %5 的一个“张量视图（Tensor View）”，它是 Tensor 对象。 
+  # 底层显存的生命周期是由引用计数（Reference Count）决定的，只有把 %6 置空，才能解除对 %5 的占用，让 %5 真正变为空闲可复用状态
+  call  vm.builtin.null_value in:              dst: %6
+
+  # 第一层激活函数
+  # 复用显存：计算 relu 的输出张量 %9 时，没有调用 alloc_storage 申请新显存，而是直接复用了刚才释放出来的第一块显存 %5
+  call  vm.builtin.alloc_tensor in: %5, i0, c[9], c[0] dst: %9
+  # 创建完 %9 后，立刻 null_value 清空 %5 的句柄（此时底层显存的引用计数由 %9 持有）
+  call  vm.builtin.null_value in:              dst: %5
+  # 对 add1_out（%8）做 ReLU，结果覆写进 %9（原 %5 的显存块）
+  call  relu             in: %8, %9       dst: %void
+  # host 调用返回后，清除 %8 中的引用
+  call  vm.builtin.null_value in:              dst: %8
+
+  # 第二层线性变换 out = relu_out @ w2 + b2
+  # 再次复用显存 %7：第二层矩阵乘的输出形状是 [32, 64]（c[10]），占用的字节数小于第二块显存 %7（[32, 256]）。
+  # 因此编译器直接把 %7 切出一块创建张量 %10，直接复用物理显存，极大减少了开销
+  call  vm.builtin.alloc_tensor in: %7, i0, c[10], c[0] dst: %10
+  call  vm.builtin.null_value in:              dst: %7
+  # 计算 relu_out @ w2，结果写入 %10（注：这里的 matmul1 只是因为输入维度不同而编译生成的第二个矩阵乘 Kernel 符号名）。
+  call  matmul1          in: %9, %3, %10  dst: %void
+  # 算完立刻销毁 %9
+  call  vm.builtin.null_value in:              dst: %9
+
+  # 最后一步加上偏置 b2 并返回
+  # 注意这里新申请了一块 %11，因为 %12 是要 ret %12 返回给外部调用者的最终结果张量，它不能占用内部可复用的临时内存池（或者为了保证输出缓冲区独立生命周期），所以单独分配了一块 [32, 64] 大小的显存 %11 创建张量 %12
+  call  vm.builtin.alloc_storage in: %vm, c[11], i0, c[7], c[8] dst: %11
+  call  vm.builtin.alloc_tensor in: %11, i0, c[10], c[0] dst: %12
+  call  vm.builtin.null_value in:              dst: %11
+  # 计算 mm2_out + b2，结果写入 %12，释放 %10，
+  call  add1             in: %10, %4, %12 dst: %void
+  call  vm.builtin.null_value in:              dst: %10
+  # 最后通过 ret %12 把结果张量交还给 Python 层的 output = vm["main"](*tensors)
+  ret   %12
+
+# 以下是符号表声明：告诉虚拟机，上面字节码中 call 的这些函数名，全部都是 TVM 的标准统一接口 PackedFunc
+# 带 vm.builtin.* 前缀的，链接到 TVM C++ 运行时库内置的内存管理和形状检查函数
+# 不带前缀的 @matmul、@add、@relu、@matmul1、@add1，则链接到同在 model.so 里的 llvm 或 cuda 子模块中由 TIR 编译生成的底层算子函数
+# 注：从这里可以直观地看出，当前编译管线没有开启算子融合 FuseOps，所以 matmul、add、relu 是作为 5 个独立算子依次执行的；如果开启了融合，这里就会变成 fused_matmul_add_relu 和 fused_matmul1_add1 两个调用
+@vm.builtin.check_tensor_info packed_func;
+
+@vm.builtin.match_shape packed_func;
+
+@vm.builtin.alloc_storage packed_func;
+
+@vm.builtin.alloc_tensor packed_func;
+
+@matmul packed_func;
+
+@add packed_func;
+
+@vm.builtin.null_value packed_func;
+
+@relu packed_func;
+
+@matmul1 packed_func;
+
+@add1 packed_func;
+

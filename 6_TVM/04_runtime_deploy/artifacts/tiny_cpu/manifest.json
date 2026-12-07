@@ -1,0 +1,54 @@
+{
+  "case": "tiny",
+  "device": "cpu",
+  "target": "llvm",
+  "dimensions": [
+    2,
+    2,
+    3,
+    2
+  ],
+  "arg_names": [
+    "x",
+    "w1",
+    "b1",
+    "w2",
+    "b2"
+  ],
+  "shapes": [
+    [
+      2,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      2
+    ]
+  ],
+  "dtypes": [
+    "float32",
+    "float32",
+    "float32",
+    "float32",
+    "float32"
+  ],
+  "output_shape": [
+    2,
+    2
+  ],
+  "tvm_version": "0.27.0",
+  "tvm_python_path": "/home/laojiao/src/tvm-v0.27.0.post1/python/tvm/__init__.py",
+  "export_pid": 401164,
+  "build_ms": 142.9799369943794,
+  "export_ms": 338.24671400361694
+}
