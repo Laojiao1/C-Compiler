@@ -18,12 +18,15 @@ int main(int argc, char **argv) {
     mlir::tensor::TensorDialect,
     mini::MiniDialect
   >();
+  
   // 先登记自定义 Pass，再启动 MlirOptMain 解析命令行参数（顺序不能颠倒）
   mini::registerMiniSimplifyCastPass();
+  mini::registerLowerMiniToLinalgPass();
+
   return mlir::asMainReturnCode(
-      mlir::MlirOptMain(argc, argv, "Mini MLIR learning tool\n", registry));
-      // 内部做三件事：
-      // 1. 解析：打开 test/parse.mlir，顺着 registry 里的规则，把纯文本代码转换成内存里的数据结构（IR）
-      // 2. 校验：文本格式对了，还要查逻辑通不通，比如要返回 f32，但函数返回了 i32
-      // 3. 输出：如果前面两步都顺利通过（目前我们还没添加任何改写 Pass，所以中间不做修改），它就把内存里的 IR 重新打印到终端屏幕上
+    // MlirOptMain 内部做三件事：
+    // 1. 解析：打开 test/parse.mlir，顺着 registry 里的规则，把纯文本代码转换成内存里的数据结构（IR）
+    // 2. 校验：文本格式对了，还要查逻辑通不通，比如要返回 f32，但函数返回了 i32
+    // 3. 输出：如果前面两步都顺利通过，它就把内存里的 IR 重新打印到终端屏幕上
+    mlir::MlirOptMain(argc, argv, "Mini MLIR learning tool\n", registry));
 }

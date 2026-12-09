@@ -63,7 +63,10 @@ target_link_libraries(MiniDialect PUBLIC
 # 3.5 把自定义 Pass 编译成静态库，按职责与命令行外壳拆分
 # 定义一个名为 MiniTransforms 的构建目标，并指定为静态库类型，在 Linux/macOS 下最终生成 libMiniTransforms.a，Windows 下为 MiniTransforms.lib）。以后如果再写新的 Pass，只需往这个列表里继续追加 .cpp 文件即可
 add_library(MiniTransforms STATIC 
-  lib/Transforms/SimplifyCastPass.cpp)
+  lib/Transforms/SimplifyCastPass.cpp
+  lib/Transforms/LowerMiniToLinalgPass.cpp
+  )
+add_dependencies(MiniTransforms MiniOpsIncGen)
 # 配置头文件搜索路径，指向项目头文件根目录，指定为 PUBLIC，任何链接了 MiniTransforms 的下游目标（如 mini-opt）会自动继承这个搜索路径
 target_include_directories(MiniTransforms PUBLIC 
   "${CMAKE_CURRENT_SOURCE_DIR}/include")
@@ -72,7 +75,14 @@ target_include_directories(MiniTransforms SYSTEM PRIVATE
   ${LLVM_INCLUDE_DIRS} ${MLIR_INCLUDE_DIRS})
 llvm_update_compile_flags(MiniTransforms) # 这是 LLVM 官方 CMake 模块提供的一个辅助宏，用来解决报错兼容性问题
 target_link_libraries(MiniTransforms PUBLIC # 链接依赖的 MLIR 核心库
-  MLIRPass MLIRFuncDialect MLIRTensorDialect MLIRTransformUtils)
+  MLIRPass 
+  MLIRFuncDialect 
+  MLIRTensorDialect 
+  MLIRTransformUtils 
+  MiniDialect 
+  MLIRArithDialect 
+  MLIRLinalgDialect
+)
 
 # 4. 让 mini-opt 从一个名字变成可构建目标
 # 先接通已有操作的解析入口，后续 Pass 和自定义操作加入同一工程。
@@ -86,7 +96,12 @@ llvm_update_compile_flags(mini-opt)
 target_link_libraries(mini-opt PRIVATE
   MiniDialect
   MiniTransforms
-  MLIROptLib MLIRArithDialect MLIRFuncDialect MLIRLinalgDialect MLIRTensorDialect)
+  MLIROptLib 
+  MLIRArithDialect 
+  MLIRFuncDialect 
+  MLIRLinalgDialect 
+  MLIRTensorDialect
+)
   
 
 # 5. 测试框架

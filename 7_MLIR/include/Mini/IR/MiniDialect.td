@@ -12,6 +12,7 @@ def Mini_Dialect : Dialect {
     let description = [{
     Minimal dialect defining custom tensor operations such as mini.bias_relu.
     }];
+    
     // 生成的 C++ 类放在 ::mini 命名空间下（与 7.2 的 namespace mini 保持一致）
     let cppNamespace = "::mini";
 }

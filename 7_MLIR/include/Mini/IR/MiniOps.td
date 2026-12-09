@@ -20,6 +20,10 @@ def Mini_BiasReluOp : Mini_op<"bias_relu"> {
     // 声明式打印与解析格式，TableGen 会自动生成对应的 parse() 和 print() C++ 代码
     // 这一行规定了 IR 文本长成下面这样：%out = mini.bias_relu %a, %b : (tensor<2x3xf32>, tensor<3xf32>) -> tensor<2x3xf32>
     let assemblyFormat = "$input `,` $bias attr-dict `:` `(` type($input) `,` type($bias) `)` `->` type($result)";
+
+    // 通知 TableGen：在生成的 BiasReluOp 类中声明 LogicalResult verify();
+    // 具体函数体在 lib/IR/MiniOps.cpp 中手写实现
+    let hasVerifier = 1;
 }
 
 #endif // MINI_IR_MINIOPS_TD
